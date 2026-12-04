@@ -118,7 +118,7 @@ void spi_master_init(VS1053_t * dev, int16_t GPIO_CS, int16_t GPIO_DCS, int16_t 
 		.flags = SPICOMMON_BUSFLAG_MASTER
 	};
 
-	ret = spi_bus_initialize( HSPI_HOST, &buscfg, 1 );
+	ret = spi_bus_initialize( SPI2_HOST, &buscfg, 1 );
 	assert(ret==ESP_OK);
 
 	// Init SPI in slow mode
@@ -140,7 +140,7 @@ void spi_master_init(VS1053_t * dev, int16_t GPIO_CS, int16_t GPIO_DCS, int16_t 
 	};
 
 	spi_device_handle_t lvsspi;
-	ret = spi_bus_add_device( HSPI_HOST, &devcfg, &lvsspi);
+	ret = spi_bus_add_device( SPI2_HOST, &devcfg, &lvsspi);
 	ESP_LOGD(TAG, "spi_bus_add_device=%d",ret);
 	assert(ret==ESP_OK);
 	delay(20);
@@ -168,7 +168,7 @@ void spi_master_init(VS1053_t * dev, int16_t GPIO_CS, int16_t GPIO_DCS, int16_t 
 		devcfg.clock_speed_hz = 6000000;
 		devcfg.command_bits = 0;
 		devcfg.address_bits = 0;
-		ret = spi_bus_add_device( HSPI_HOST, &devcfg, &hvsspi);
+		ret = spi_bus_add_device( SPI2_HOST, &devcfg, &hvsspi);
 		ESP_LOGD(TAG, "spi_bus_add_device=%d",ret);
 		assert(ret==ESP_OK);
 		write_register(dev, SCI_MODE, _BV(SM_SDINEW) | _BV(SM_LINE1));

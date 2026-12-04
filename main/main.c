@@ -140,21 +140,21 @@ esp_err_t wifi_init_sta(void)
 // Console task
 static void console_task(void *pvParameters)
 {
-	ESP_LOGI(pcTaskGetName(0), "Start");
+	ESP_LOGI(pcTaskGetName(NULL), "Start");
 	size_t item_size;
 	while (1) {
 		char *item = (char *)xRingbufferReceive(xRingbufferConsole, &item_size, pdMS_TO_TICKS(1000));
 		if (item != NULL) {
-			ESP_LOGI(pcTaskGetName(0), "xRingbufferReceive item_size=%d", item_size);
+			ESP_LOGI(pcTaskGetName(NULL), "xRingbufferReceive item_size=%d", item_size);
 			//Display metadata
-			ESP_LOGI(pcTaskGetName(0),"\n%.*s",item_size, item);
+			ESP_LOGI(pcTaskGetName(NULL),"\n%.*s",item_size, item);
 			//Return Item
 			vRingbufferReturnItem(xRingbufferConsole, (void *)item);
 		}
 	}
 
 	// Don't reach here
-	ESP_LOGI(pcTaskGetName(0), "Finish");
+	ESP_LOGI(pcTaskGetName(NULL), "Finish");
 	vTaskDelete(NULL);
 }
 #endif
@@ -163,7 +163,7 @@ static void console_task(void *pvParameters)
 // UDP Bradcast Task
 static void udp_task(void *pvParameters)
 {
-	ESP_LOGI(pcTaskGetName(0), "Start");
+	ESP_LOGI(pcTaskGetName(NULL), "Start");
 
 	/* set up address to sendto */
 	struct sockaddr_in addr;
@@ -182,8 +182,8 @@ static void udp_task(void *pvParameters)
 	while (1) {
 		char *item = (char *)xRingbufferReceive(xRingbufferBroadcast, &item_size, pdMS_TO_TICKS(1000));
 		if (item != NULL) {
-			ESP_LOGI(pcTaskGetName(0), "xRingbufferReceive item_size=%d", item_size);
-			ESP_LOGD(pcTaskGetName(0),"\n%.*s",item_size, item);
+			ESP_LOGI(pcTaskGetName(NULL), "xRingbufferReceive item_size=%d", item_size);
+			ESP_LOGD(pcTaskGetName(NULL),"\n%.*s",item_size, item);
 			ret = lwip_sendto(fd, item, item_size, 0, (struct sockaddr *)&addr, sizeof(addr));
 			LWIP_ASSERT("ret == item_size", ret == item_size);
 
@@ -195,7 +195,7 @@ static void udp_task(void *pvParameters)
 	/* close socket. Don't reach here.*/
 	ret = lwip_close(fd);
 	LWIP_ASSERT("ret == 0", ret == 0);
-	ESP_LOGI(pcTaskGetName(0), "Finish");
+	ESP_LOGI(pcTaskGetName(NULL), "Finish");
 	vTaskDelete( NULL );
 }
 #endif
@@ -209,24 +209,24 @@ static void udp_task(void *pvParameters)
 
 static void vs1053_task(void *pvParameters)
 {
-	ESP_LOGI(pcTaskGetName(0), "Start");
+	ESP_LOGI(pcTaskGetName(NULL), "Start");
 	VS1053_t dev;
 	spi_master_init(&dev,CONFIG_GPIO_CS, CONFIG_GPIO_DCS, CONFIG_GPIO_DREQ, CONFIG_GPIO_RESET);
-	ESP_LOGI(pcTaskGetName(0), "spi_master_init done");
+	ESP_LOGI(pcTaskGetName(NULL), "spi_master_init done");
 	switchToMp3Mode(&dev);
 	//setVolume(&dev, 100);
-	ESP_LOGI(pcTaskGetName(0), "CONFIG_VOLUME=%d", CONFIG_VOLUME);
+	ESP_LOGI(pcTaskGetName(NULL), "CONFIG_VOLUME=%d", CONFIG_VOLUME);
 	setVolume(&dev, CONFIG_VOLUME);
 
 	char *buffer = malloc(MAX_HTTP_RECV_BUFFER);
 	if (buffer == NULL) {
-		ESP_LOGE(pcTaskGetName(0), "Cannot malloc http receive buffer");
+		ESP_LOGE(pcTaskGetName(NULL), "Cannot malloc http receive buffer");
 		while(1) { vTaskDelay(1); }
 	}
 
 	// start http client
 	xEventGroupSetBits( xEventGroup, HTTP_RESUME_BIT );
-	ESP_LOGI(pcTaskGetName(0), "xEventGroupSetBits");
+	ESP_LOGI(pcTaskGetName(NULL), "xEventGroupSetBits");
 
 	size_t item_size;
 	while (1) {
@@ -240,7 +240,7 @@ static void vs1053_task(void *pvParameters)
 
 	// never reach here
 	free(buffer);
-	ESP_LOGI(pcTaskGetName(0), "Finish");
+	ESP_LOGI(pcTaskGetName(NULL), "Finish");
 	vTaskDelete(NULL);
 }
 
@@ -332,8 +332,8 @@ uint16_t readHeader(int fd, HEADER_t * header) {
 		int read_len = read(fd, &buffer[index], 1);
 		if (read_len == 0) continue;
 		if (read_len < 0) {
-			ESP_LOGW(pcTaskGetName(0), "read_len = %d", read_len);
-			ESP_LOGW(pcTaskGetName(0), "errno = %d", errno);
+			ESP_LOGW(pcTaskGetName(NULL), "read_len = %d", read_len);
+			ESP_LOGW(pcTaskGetName(NULL), "errno = %d", errno);
 			break;
 		}
 		
@@ -384,8 +384,8 @@ int readStremDataWithMetadata(int fd, METADATA_t * hoge) {
 		int read_len = read(fd, buffer, 1);
 		if (read_len < 0) {
 			// I don't know why it is disconnected from the server.
-			ESP_LOGW(pcTaskGetName(0), "read_len = %d", read_len);
-			ESP_LOGW(pcTaskGetName(0), "errno = %d", errno);
+			ESP_LOGW(pcTaskGetName(NULL), "read_len = %d", read_len);
+			ESP_LOGW(pcTaskGetName(NULL), "errno = %d", errno);
 			return READFAIL;
 		}
 
@@ -420,8 +420,8 @@ int readStremDataWithMetadata(int fd, METADATA_t * hoge) {
 					int read_len = read(fd, buffer, 1);
 					if (read_len < 0) {
 						// I don't know why it is disconnected from the server.
-						ESP_LOGW(pcTaskGetName(0), "read_len = %d", read_len);
-						ESP_LOGW(pcTaskGetName(0), "errno = %d", errno);
+						ESP_LOGW(pcTaskGetName(NULL), "read_len = %d", read_len);
+						ESP_LOGW(pcTaskGetName(NULL), "errno = %d", errno);
 						return READFAIL;
 					}
 					hoge->metadata[i] = buffer[0];
@@ -448,8 +448,8 @@ int readStremDataWithChunked(int fd, METADATA_t * hoge) {
 		int read_len = read(fd, buffer, 1);
 		if (read_len < 0) {
 			// I don't know why it is disconnected from the server.
-			ESP_LOGW(pcTaskGetName(0), "read_len = %d", read_len);
-			ESP_LOGW(pcTaskGetName(0), "errno = %d", errno);
+			ESP_LOGW(pcTaskGetName(NULL), "read_len = %d", read_len);
+			ESP_LOGW(pcTaskGetName(NULL), "errno = %d", errno);
 			return READFAIL;
 		}
 
@@ -550,18 +550,18 @@ uint16_t getStreamUrl(METADATA_t * hoge) {
 
 static void client_task(void *pvParameters)
 {
-	ESP_LOGI(pcTaskGetName(0), "Start");
+	ESP_LOGI(pcTaskGetName(NULL), "Start");
 	xEventGroupWaitBits( xEventGroup,
 			HTTP_RESUME_BIT,	/* The bits within the event group to wait for. */
 			pdTRUE,				/* HTTP_RESUME_BIT should be cleared before returning. */
 			pdFALSE,			/* Don't wait for both bits, either bit will do. */
 			portMAX_DELAY);		/* Wait forever. */
-	ESP_LOGI(pcTaskGetName(0), "HTTP_RESUME_BIT");
+	ESP_LOGI(pcTaskGetName(NULL), "HTTP_RESUME_BIT");
 
 	// set up address to connect to
-	ESP_LOGI(pcTaskGetName(0), "SERVER_HOST=%s", SERVER_HOST);
-	ESP_LOGI(pcTaskGetName(0), "SERVER_PORT=%d", SERVER_PORT);
-	ESP_LOGI(pcTaskGetName(0), "SERVER_PATH=%s", SERVER_PATH);
+	ESP_LOGI(pcTaskGetName(NULL), "SERVER_HOST=%s", SERVER_HOST);
+	ESP_LOGI(pcTaskGetName(NULL), "SERVER_PORT=%d", SERVER_PORT);
+	ESP_LOGI(pcTaskGetName(NULL), "SERVER_PATH=%s", SERVER_PATH);
 	struct sockaddr_in server;
 	memset(&server, 0, sizeof(server));
 	server.sin_family = AF_INET;
@@ -589,12 +589,12 @@ static void client_task(void *pvParameters)
 	// connect to server
 	ret = connect(fd, (struct sockaddr*)&server, sizeof(server));
 	LWIP_ASSERT("ret == 0", ret == 0);
-	ESP_LOGI(pcTaskGetName(0), "Connect server");
+	ESP_LOGI(pcTaskGetName(NULL), "Connect server");
 
 	// allocate buffer
 	char *buffer = malloc(MAX_HTTP_SEND_BUFFER + 1);
 	if (buffer == NULL) {
-		ESP_LOGE(pcTaskGetName(0), "Cannot malloc http send buffer");
+		ESP_LOGE(pcTaskGetName(NULL), "Cannot malloc http send buffer");
 		while(1) { vTaskDelay(1); }
 	}
 
@@ -642,8 +642,8 @@ static void client_task(void *pvParameters)
 	// Therefore, it is necessary to find the end of the header.
 	HEADER_t header;
 	readHeader(fd, &header);
-	ESP_LOGI(pcTaskGetName(0), "headerBuffer=[%s]",header.headerBuffer);
-	ESP_LOGI(pcTaskGetName(0), "headerSize=%d",header.headerSize);
+	ESP_LOGI(pcTaskGetName(NULL), "headerBuffer=[%s]",header.headerBuffer);
+	ESP_LOGI(pcTaskGetName(NULL), "headerSize=%d",header.headerSize);
 
 #if 0
 HTTP/1.0 200 OK
@@ -676,7 +676,7 @@ icy-metaint:16000
 	}
 
 	uint16_t metaint = getIcyMetaint(&header);
-	ESP_LOGI(pcTaskGetName(0), "metaint=%d", metaint);
+	ESP_LOGI(pcTaskGetName(NULL), "metaint=%d", metaint);
 	free(header.headerBuffer);
 
 	METADATA_t meta;
@@ -688,13 +688,13 @@ icy-metaint:16000
 	meta.streamdataSize = 0;
 	meta.streamdata = malloc(MAX_HTTP_RECV_BUFFER);
 	if (meta.streamdata == NULL) {
-		ESP_LOGE(pcTaskGetName(0), "streamdata malloc fail");
+		ESP_LOGE(pcTaskGetName(NULL), "streamdata malloc fail");
 		while(1) { vTaskDelay(1); }
 	}
 	meta.StreamTitle = NULL;
 	meta.StreamUrl = NULL;
 	meta.chunked = isTransferChunked(&header);
-	ESP_LOGI(pcTaskGetName(0), "chunked=%d", meta.chunked);
+	ESP_LOGI(pcTaskGetName(NULL), "chunked=%d", meta.chunked);
 	meta.chunkCount = 0;
 
 	bool playStatus = true;
@@ -712,7 +712,7 @@ icy-metaint:16000
 		if (type == MALLOCFAIL) break;
 
 		if (type == METADATA) {
-			ESP_LOGI(pcTaskGetName(0),"metadataSize=%d metadata=[%s]",meta.metadataSize, meta.metadata); 
+			ESP_LOGI(pcTaskGetName(NULL),"metadataSize=%d metadata=[%s]",meta.metadataSize, meta.metadata); 
 #if CONFIG_METADATA_CONSOLE || CONFIG_METADATA_BOTH
 			xRingbufferSend(xRingbufferConsole, meta.metadata, meta.metadataSize, 0);
 #endif
@@ -727,14 +727,14 @@ icy-metaint:16000
 				playStatusCheck++;
 				if (playStatusCheck == 10) {
 					EventBits_t eventBit = xEventGroupGetBits(xEventGroup);
-					ESP_LOGD(pcTaskGetName(0),"eventBit=0x%"PRIx32, eventBit);
+					ESP_LOGD(pcTaskGetName(NULL),"eventBit=0x%"PRIx32, eventBit);
 					//if ( (eventBit & 0x10) == 0x00) playStatus = false;
 					if ( (eventBit & PLAY_START_BIT) == 0x00) playStatus = false;
 					playStatusCheck = 0;
 				}
 			} else {
 				EventBits_t eventBit = xEventGroupGetBits(xEventGroup);
-				ESP_LOGD(pcTaskGetName(0),"eventBit=0x%"PRIx32, eventBit);
+				ESP_LOGD(pcTaskGetName(NULL),"eventBit=0x%"PRIx32, eventBit);
 				//if ( (eventBit & 0x10) == 0x10) playStatus = true;
 				if ( (eventBit & PLAY_START_BIT) == 0x10) playStatus = true;
 				playStatusCheck = 0;
@@ -745,11 +745,11 @@ icy-metaint:16000
 			// Adjust the read size according to the free size of xMessageBuffer.
 			size_t freeSize = xMessageBufferSpacesAvailable( xMessageBuffer );
 			meta.bufferSize = MAX_HTTP_RECV_BUFFER;
-			ESP_LOGD(pcTaskGetName(0), "freeSize=%d MAX_HTTP_RECV_BUFFER*2=%d", freeSize, MAX_HTTP_RECV_BUFFER*2);
+			ESP_LOGD(pcTaskGetName(NULL), "freeSize=%d MAX_HTTP_RECV_BUFFER*2=%d", freeSize, MAX_HTTP_RECV_BUFFER*2);
 			if (freeSize < MAX_HTTP_RECV_BUFFER*2) {
 				meta.bufferSize = freeSize / 2;
 				//meta.bufferSize = 1;
-				ESP_LOGI(pcTaskGetName(0), "freeSize=%d meta.bufferSize=%d", freeSize, meta.bufferSize);
+				ESP_LOGI(pcTaskGetName(NULL), "freeSize=%d meta.bufferSize=%d", freeSize, meta.bufferSize);
 				vTaskDelay(1);
 			}
 #endif
@@ -758,7 +758,7 @@ icy-metaint:16000
 			while (1) {
 				size_t freeSize = xMessageBufferSpacesAvailable( xMessageBuffer );
 				if (freeSize > MAX_HTTP_RECV_BUFFER*2) break;
-				ESP_LOGD(pcTaskGetName(0), "freeSize=%d MAX_HTTP_RECV_BUFFER*2=%d", freeSize, MAX_HTTP_RECV_BUFFER*2);
+				ESP_LOGD(pcTaskGetName(NULL), "freeSize=%d MAX_HTTP_RECV_BUFFER*2=%d", freeSize, MAX_HTTP_RECV_BUFFER*2);
 				vTaskDelay(1);
 			}
 		}
@@ -772,7 +772,7 @@ icy-metaint:16000
 	ret = close(fd);
 	LWIP_ASSERT("ret == 0", ret == 0);
 	xEventGroupSetBits( xEventGroup, HTTP_CLOSE_BIT );
-	ESP_LOGI(pcTaskGetName(0), "Finish");
+	ESP_LOGI(pcTaskGetName(NULL), "Finish");
 	vTaskDelete(NULL);
 }
 
